@@ -1,0 +1,357 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* OceanScope - Cinematic Ocean Explorer Design System
+All colors MUST be HSL. Premium space/ocean aesthetic with glassmorphism and cinematic effects.
+*/
+
+@layer base {
+  :root {
+    /* Deep Space Foundation */
+    --background: 220 30% 3%;  /* Deep space black with blue tint */
+    --foreground: 200 20% 95%; /* Pearl white */
+
+    /* Floating Glass Cards */
+    --card: 220 30% 8%;        /* Slightly lighter space black */
+    --card-foreground: 200 15% 90%;
+
+    /* Glassmorphic Overlays */
+    --popover: 220 25% 6%;
+    --popover-foreground: 200 20% 95%;
+
+    /* Electric Ocean Primary */
+    --primary: 210 100% 50%;   /* Electric ocean blue */
+    --primary-foreground: 220 30% 3%;
+    --primary-glow: 210 100% 70%; /* Brighter blue for glow effects */
+
+    /* Neon Accent */
+    --secondary: 180 100% 50%; /* Neon cyan */
+    --secondary-foreground: 220 30% 3%;
+    --secondary-glow: 180 100% 70%;
+
+    /* Subtle Glass Surfaces */
+    --muted: 220 20% 12%;
+    --muted-foreground: 200 10% 65%;
+
+    /* Coral Highlights */
+    --accent: 10 85% 65%;      /* Coral pink */
+    --accent-foreground: 220 30% 3%;
+
+    /* Warning Aurora */
+    --destructive: 0 75% 60%;
+    --destructive-foreground: 200 20% 95%;
+
+    /* Golden Sunrise */
+    --warning: 45 100% 60%;    /* Golden yellow */
+    --warning-foreground: 220 30% 3%;
+
+    /* Glass Borders & Inputs */
+    --border: 200 15% 20%;
+    --input: 220 25% 10%;
+    --ring: 210 100% 50%;
+
+    /* Smooth Curves */
+    --radius: 1rem;
+
+    /* Particle Effects */
+    --particle-primary: 210 100% 50%;
+    --particle-secondary: 180 100% 50%;
+    --particle-accent: 10 85% 65%;
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(210 100% 50%), hsl(180 100% 50%));
+    --gradient-glass: linear-gradient(135deg, hsla(220 30% 15% / 0.3), hsla(220 30% 25% / 0.1));
+    --gradient-aurora: linear-gradient(90deg, hsl(210 100% 50%), hsl(280 100% 60%), hsl(10 85% 65%));
+    --gradient-depth: linear-gradient(180deg, hsla(220 30% 3% / 0), hsla(220 30% 3% / 0.8));
+
+    /* Shadows & Glows */
+    --shadow-glass: 0 8px 32px hsla(220 30% 3% / 0.3);
+    --shadow-glow: 0 0 40px hsla(210 100% 50% / 0.3);
+    --shadow-aurora: 0 0 60px hsla(280 100% 60% / 0.4);
+
+    /* Animations */
+    --transition-smooth: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --transition-spring: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    --transition-morphing: all 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+
+    /* Sidebar Ocean Theme */
+    --sidebar-background: 220 30% 6%;
+    --sidebar-foreground: 200 15% 85%;
+    --sidebar-primary: 210 100% 50%;
+    --sidebar-primary-foreground: 220 30% 3%;
+    --sidebar-accent: 220 25% 12%;
+    --sidebar-accent-foreground: 200 15% 85%;
+    --sidebar-border: 200 15% 20%;
+    --sidebar-ring: 210 100% 50%;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground overflow-hidden;
+  }
+}
+
+/* OceanScope Custom Components & Effects */
+@layer components {
+  /* Glassmorphism Effects */
+  .glass-panel {
+    @apply bg-gradient-to-br from-card/30 to-card/10 backdrop-blur-xl border border-border/50;
+    box-shadow: var(--shadow-glass);
+  }
+  
+  .glass-intense {
+    @apply bg-gradient-to-br from-card/50 to-card/20 backdrop-blur-2xl border border-border/80;
+    box-shadow: var(--shadow-glass), inset 0 1px 0 hsla(200 20% 95% / 0.1);
+  }
+
+  /* Glowing Elements */
+  .glow-primary {
+    box-shadow: 0 0 20px hsla(var(--primary) / 0.5), 0 0 40px hsla(var(--primary) / 0.3);
+  }
+  
+  .glow-secondary {
+    box-shadow: 0 0 20px hsla(var(--secondary) / 0.5), 0 0 40px hsla(var(--secondary) / 0.3);
+  }
+  
+  .glow-accent {
+    box-shadow: 0 0 20px hsla(var(--accent) / 0.5), 0 0 40px hsla(var(--accent) / 0.3);
+  }
+
+  /* Interactive Elements */
+  .hover-lift {
+    @apply transition-all duration-500 ease-out;
+    transform: translateY(0) scale(1);
+  }
+  
+  .hover-lift:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: var(--shadow-glass), 0 20px 40px hsla(220 30% 3% / 0.4);
+  }
+
+  /* Particle Backgrounds */
+  .particle-field {
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .particle-field::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: 
+      radial-gradient(2px 2px at 20px 30px, hsla(var(--particle-primary) / 0.3), transparent),
+      radial-gradient(2px 2px at 40px 70px, hsla(var(--particle-secondary) / 0.2), transparent),
+      radial-gradient(1px 1px at 90px 40px, hsla(var(--particle-accent) / 0.4), transparent),
+      radial-gradient(1px 1px at 130px 80px, hsla(var(--particle-primary) / 0.2), transparent);
+    background-repeat: repeat;
+    background-size: 150px 100px;
+    animation: particle-drift 20s linear infinite;
+    pointer-events: none;
+  }
+
+  /* Aurora Effect */
+  .aurora-bg {
+    background: var(--gradient-aurora);
+    background-size: 400% 400%;
+    animation: aurora-flow 8s ease-in-out infinite;
+  }
+
+  /* Morphing Buttons */
+  .btn-morph {
+    @apply relative overflow-hidden transition-all duration-700 ease-out;
+    background: var(--gradient-glass);
+    border: 1px solid hsla(var(--primary) / 0.3);
+  }
+  
+  .btn-morph::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gradient-primary);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  
+  .btn-morph:hover::before {
+    opacity: 1;
+  }
+  
+  .btn-morph > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Holographic Text */
+  .holo-text {
+    background: var(--gradient-primary);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-size: 200% 200%;
+    animation: holo-shift 3s ease-in-out infinite;
+  }
+
+  /* Search Crystal */
+  .search-crystal {
+    @apply glass-intense rounded-2xl p-6;
+    background: var(--gradient-glass);
+    position: relative;
+  }
+  
+  .search-crystal::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    background: var(--gradient-primary);
+    border-radius: inherit;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: xor;
+    -webkit-mask-composite: xor;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  
+  .search-crystal:focus-within::after {
+    opacity: 1;
+  }
+}
+
+@layer utilities {
+  /* Animation Classes */
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+  
+  .animate-pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+  
+  .animate-rotate-slow {
+    animation: rotate-slow 20s linear infinite;
+  }
+  
+  .animate-shimmer {
+    animation: shimmer 2s linear infinite;
+  }
+
+  /* Transition Utilities */
+  .transition-smooth {
+    transition: var(--transition-smooth);
+  }
+  
+  .transition-spring {
+    transition: var(--transition-spring);
+  }
+  
+  .transition-morphing {
+    transition: var(--transition-morphing);
+  }
+}
+
+/* Keyframe Animations */
+@keyframes particle-drift {
+  0% { 
+    transform: translateX(0) translateY(0); 
+  }
+  100% { 
+    transform: translateX(-150px) translateY(-100px); 
+  }
+}
+
+@keyframes aurora-flow {
+  0%, 100% { 
+    background-position: 0% 50%; 
+  }
+  50% { 
+    background-position: 100% 50%; 
+  }
+}
+
+@keyframes holo-shift {
+  0%, 100% { 
+    background-position: 0% 50%; 
+  }
+  50% { 
+    background-position: 100% 50%; 
+  }
+}
+
+@keyframes float {
+  0%, 100% { 
+    transform: translateY(0px); 
+  }
+  50% { 
+    transform: translateY(-20px); 
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { 
+    box-shadow: 0 0 20px hsla(var(--primary) / 0.3); 
+  }
+  50% { 
+    box-shadow: 0 0 40px hsla(var(--primary) / 0.6); 
+  }
+}
+
+@keyframes rotate-slow {
+  from { 
+    transform: rotate(0deg); 
+  }
+  to { 
+    transform: rotate(360deg); 
+  }
+}
+
+@keyframes shimmer {
+  0% { 
+    background-position: -200% 0; 
+  }
+  100% { 
+    background-position: 200% 0; 
+  }
+}
