@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Mic, Filter, Globe } from 'lucide-react';
+import { Search, Filter, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -10,19 +10,18 @@ interface FloatingSearchProps {
   className?: string;
 }
 
+const regions = [
+  { id: 'arabian-sea', name: 'Arabian Sea', color: 'bg-blue-500' },
+  { id: 'indian-ocean', name: 'Indian Ocean', color: 'bg-cyan-500' },
+  { id: 'pacific-ocean', name: 'Pacific Ocean', color: 'bg-indigo-500' },
+  { id: 'atlantic-ocean', name: 'Atlantic Ocean', color: 'bg-rose-500' },
+];
+
 export default function FloatingSearch({ onSearch, onRegionFilter, className }: FloatingSearchProps) {
   const [query, setQuery] = useState('');
   const [isExpanded, setIsExpanded] = useState(false);
-  const [isListening, setIsListening] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  const regions = [
-    { id: 'arabian-sea', name: 'Arabian Sea', color: 'hsl(210 100% 50%)' },
-    { id: 'indian-ocean', name: 'Indian Ocean', color: 'hsl(180 100% 50%)' },
-    { id: 'pacific-ocean', name: 'Pacific Ocean', color: 'hsl(240 100% 60%)' },
-    { id: 'atlantic-ocean', name: 'Atlantic Ocean', color: 'hsl(10 85% 65%)' },
-  ];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,16 +31,7 @@ export default function FloatingSearch({ onSearch, onRegionFilter, className }: 
     }
   };
 
-  const handleVoiceSearch = () => {
-    setIsListening(!isListening);
-    // Voice recognition would be implemented here
-    setTimeout(() => setIsListening(false), 2000);
-  };
-
-  const handleFocus = () => {
-    setIsExpanded(true);
-  };
-
+  const handleFocus = () => setIsExpanded(true);
   const handleBlur = () => {
     if (!query && !showFilters) {
       setIsExpanded(false);
@@ -49,24 +39,17 @@ export default function FloatingSearch({ onSearch, onRegionFilter, className }: 
   };
 
   return (
-    <motion.div 
-      className={`fixed bottom-8 left-1/2 transform -translate-x-1/2 z-50 ${className}`}
+    <motion.div
+      className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-30 ${className}`}
       initial={{ y: 100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ delay: 1, duration: 0.8, ease: "easeOut" }}
+      transition={{ delay: 0.8, duration: 0.5, ease: 'easeOut' }}
     >
-      <motion.div
-        className="search-crystal min-w-[320px]"
-        animate={{ 
-          width: isExpanded ? 480 : 320,
-          height: isExpanded ? 'auto' : 64 
-        }}
-        transition={{ duration: 0.5, ease: "easeInOut" }}
-      >
+      <div className="border border-border/50 bg-card/95 backdrop-blur-md rounded-lg p-3 min-w-[320px]">
         <form onSubmit={handleSubmit} className="relative">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-primary w-5 h-5" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
               <Input
                 ref={inputRef}
                 value={query}
@@ -74,128 +57,76 @@ export default function FloatingSearch({ onSearch, onRegionFilter, className }: 
                 onFocus={handleFocus}
                 onBlur={handleBlur}
                 placeholder="Explore ocean data..."
-                className="pl-12 pr-12 h-12 bg-transparent border-none text-foreground placeholder:text-muted-foreground focus:ring-0 text-lg"
+                className="pl-9 pr-3 h-10 bg-transparent border-none text-foreground placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 text-base"
               />
-              <Button
-                type="button"
-                onClick={handleVoiceSearch}
-                className={`absolute right-2 top-1/2 transform -translate-y-1/2 w-8 h-8 p-0 rounded-full transition-all duration-300 ${
-                  isListening 
-                    ? 'bg-accent text-accent-foreground animate-pulse-glow' 
-                    : 'bg-transparent hover:bg-primary/20'
-                }`}
-              >
-                <Mic className={`w-4 h-4 ${isListening ? 'animate-pulse' : ''}`} />
-              </Button>
             </div>
-            
+
             <Button
               type="button"
               onClick={() => setShowFilters(!showFilters)}
-              className={`w-12 h-12 p-0 rounded-full transition-all duration-300 ${
-                showFilters 
-                  ? 'bg-primary text-primary-foreground' 
-                  : 'bg-transparent hover:bg-primary/20'
-              }`}
+              variant={showFilters ? 'default' : 'ghost'}
+              size="sm"
+              className="h-10 w-10 p-0 rounded-md"
             >
-              <Filter className="w-5 h-5" />
+              <Filter className="w-4 h-4" />
             </Button>
           </div>
 
-          {/* Voice Visualization */}
-          <AnimatePresence>
-            {isListening && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                className="absolute -top-16 left-1/2 transform -translate-x-1/2"
-              >
-                <div className="flex items-center gap-1 bg-card/80 backdrop-blur-lg rounded-full px-4 py-2">
-                  {[...Array(5)].map((_, i) => (
-                    <motion.div
-                      key={i}
-                      className="w-1 bg-accent rounded-full"
-                      animate={{
-                        height: [4, 16, 4],
-                      }}
-                      transition={{
-                        duration: 0.5,
-                        repeat: Infinity,
-                        delay: i * 0.1,
-                      }}
-                    />
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Expanded Filters */}
           <AnimatePresence>
             {showFilters && (
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.3 }}
-                className="mt-4 overflow-hidden"
+                transition={{ duration: 0.2 }}
+                className="mt-3 overflow-hidden"
               >
                 <div className="grid grid-cols-2 gap-2">
                   {regions.map((region) => (
-                    <motion.button
+                    <button
                       key={region.id}
                       onClick={() => onRegionFilter(region.id)}
-                      className="flex items-center gap-2 p-3 rounded-lg bg-card/30 hover:bg-card/50 transition-all duration-200 hover:scale-105"
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
+                      className="flex items-center gap-2 p-2.5 rounded-md bg-muted/40 hover:bg-muted/70 transition-colors text-left"
                     >
-                      <div 
-                        className="w-3 h-3 rounded-full"
-                        style={{ backgroundColor: region.color }}
-                      />
+                      <div className={`w-2.5 h-2.5 rounded-full ${region.color}`} />
                       <span className="text-sm font-medium">{region.name}</span>
-                      <Globe className="w-4 h-4 ml-auto opacity-60" />
-                    </motion.button>
+                      <Globe className="w-3.5 h-3.5 ml-auto text-muted-foreground" />
+                    </button>
                   ))}
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Search Suggestions */}
           <AnimatePresence>
             {isExpanded && query && (
               <motion.div
-                initial={{ opacity: 0, y: -10 }}
+                initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="absolute top-full left-0 right-0 mt-2 bg-card/80 backdrop-blur-xl rounded-xl border border-border/50 overflow-hidden"
+                exit={{ opacity: 0, y: -8 }}
+                className="absolute top-full left-0 right-0 mt-2 bg-card border border-border/50 rounded-lg overflow-hidden z-50"
               >
-                {['ARGO Float Data', 'Temperature Profiles', 'Salinity Measurements', 'Ocean Currents'].map((suggestion, index) => (
-                  <motion.button
+                {['ARGO Float Data', 'Temperature Profiles', 'Salinity Measurements', 'Ocean Currents'].map((suggestion) => (
+                  <button
                     key={suggestion}
                     onClick={() => {
                       setQuery(suggestion);
                       onSearch(suggestion);
                       setIsExpanded(false);
                     }}
-                    className="w-full px-4 py-3 text-left hover:bg-primary/10 transition-colors duration-200 border-b border-border/30 last:border-b-0"
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.1 }}
+                    className="w-full px-4 py-2.5 text-left hover:bg-muted/50 transition-colors border-b border-border/20 last:border-b-0 text-sm"
                   >
                     <div className="flex items-center gap-3">
-                      <Search className="w-4 h-4 text-muted-foreground" />
+                      <Search className="w-3.5 h-3.5 text-muted-foreground" />
                       <span>{suggestion}</span>
                     </div>
-                  </motion.button>
+                  </button>
                 ))}
               </motion.div>
             )}
           </AnimatePresence>
         </form>
-      </motion.div>
+      </div>
     </motion.div>
   );
 }

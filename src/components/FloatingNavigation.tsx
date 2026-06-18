@@ -7,7 +7,6 @@ interface NavigationItem {
   id: string;
   icon: React.ElementType;
   label: string;
-  active?: boolean;
 }
 
 interface FloatingNavigationProps {
@@ -27,55 +26,36 @@ export default function FloatingNavigation({ activeSection, onSectionChange, cla
 
   return (
     <motion.nav
-      className={`fixed top-8 left-8 z-50 ${className}`}
+      className={`fixed top-24 left-4 z-30 ${className}`}
       initial={{ x: -100, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
-      transition={{ delay: 0.5, duration: 0.8, ease: "easeOut" }}
+      transition={{ delay: 0.4, duration: 0.5, ease: 'easeOut' }}
     >
-      <div className="glass-panel rounded-2xl p-2">
-        <div className="flex flex-col gap-2">
+      <div className="border border-border/50 bg-card/95 backdrop-blur-md rounded-lg p-1.5">
+        <div className="flex flex-col gap-1">
           {navItems.map((item, index) => {
             const Icon = item.icon;
             const isActive = activeSection === item.id;
-            
+
             return (
               <motion.div
                 key={item.id}
-                initial={{ opacity: 0, x: -20 }}
+                initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.1 }}
+                transition={{ delay: 0.5 + index * 0.05 }}
               >
                 <Button
                   onClick={() => onSectionChange(item.id)}
-                  className={`relative w-12 h-12 p-0 rounded-xl transition-all duration-300 group ${
-                    isActive
-                      ? 'bg-primary text-primary-foreground shadow-glow'
-                      : 'bg-transparent hover:bg-primary/20'
-                  }`}
+                  variant={isActive ? 'default' : 'ghost'}
+                  size="sm"
+                  className="relative w-10 h-10 p-0 rounded-md group"
                 >
-                  <Icon className={`w-5 h-5 transition-transform duration-200 ${
-                    isActive ? 'scale-110' : 'group-hover:scale-110'
-                  }`} />
-                  
-                  {/* Active indicator */}
-                  {isActive && (
-                    <motion.div
-                      layoutId="activeIndicator"
-                      className="absolute inset-0 bg-primary/20 rounded-xl"
-                      initial={false}
-                      transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                    />
-                  )}
-                  
+                  <Icon className={`w-4 h-4 transition-transform ${isActive ? 'scale-110' : 'group-hover:scale-105'}`} />
+
                   {/* Tooltip */}
-                  <motion.div
-                    className="absolute left-16 top-1/2 transform -translate-y-1/2 px-3 py-1 bg-card/90 backdrop-blur-sm rounded-lg text-sm font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"
-                    initial={{ scale: 0.8 }}
-                    whileHover={{ scale: 1 }}
-                  >
+                  <div className="absolute left-12 top-1/2 -translate-y-1/2 px-2 py-1 bg-popover border border-border/50 rounded-md text-xs font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
                     {item.label}
-                    <div className="absolute left-0 top-1/2 transform -translate-y-1/2 -translate-x-1 w-2 h-2 bg-card/90 rotate-45" />
-                  </motion.div>
+                  </div>
                 </Button>
               </motion.div>
             );

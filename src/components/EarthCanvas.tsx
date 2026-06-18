@@ -1,47 +1,83 @@
-import React, { useRef, useEffect, useState } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls, Sphere, useTexture, Stars } from '@react-three/drei';
+import React, { useRef, useMemo } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { OrbitControls, Sphere } from '@react-three/drei';
 import * as THREE from 'three';
 import { motion } from 'framer-motion';
 
-// Earth component with realistic textures and effects
-function Earth({ onClick, hoveredRegion }: { onClick: (region: string) => void, hoveredRegion: string | null }) {
+function Earth({ onClick }: { onClick: (region: string) => void }) {
   const meshRef = useRef<THREE.Mesh>(null);
-  const [hovered, setHovered] = useState(false);
-  
-  // Load high-quality Earth textures
-  const [colorMap, normalMap, specularMap] = useTexture([
-    '/earth-day.jpg', // We'll generate this
-    '/earth-normal.jpg', // We'll generate this  
-    '/earth-specular.jpg' // We'll generate this
-  ]);
+  const [hovered, setHovered] = React.useState(false);
 
-  useFrame((state) => {
+  // Create a procedural ocean-like texture using canvas
+  const oceanTexture = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d')!;
+
+    // Deep ocean gradient background
+    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    gradient.addColorStop(0, '#0a1a3a');
+    gradient.addColorStop(0.5, '#0d2b4a');
+    gradient.addColorStop(1, '#0a1a3a');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Add subtle continent-like shapes (very abstract)
+    ctx.fillStyle = '#0f3d5c';
+    for (let i = 0; i < 40; i++) {
+      const x = Math.random() * canvas.width;
+      const y = Math.random() * canvas.height;
+      const w = Math.random() * 80 + 20;
+      const h = Math.random() * 50 + 10;
+      ctx.beginPath();
+      ctx.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Add grid lines for scientific feel
+    ctx.strokeStyle = 'rgba(100, 180, 255, 0.08)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 36; i++) {
+      const x = (i / 36) * canvas.width;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, canvas.height);
+      ctx.stroke();
+    }
+    for (let i = 0; i <= 18; i++) {
+      const y = (i / 18) * canvas.height;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(canvas.width, y);
+      ctx.stroke();
+    }
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.ClampToEdgeWrapping;
+    return texture;
+  }, []);
+
+  useFrame(() => {
     if (meshRef.current) {
-      // Slow rotation for cinematic effect
-      meshRef.current.rotation.y += 0.002;
-      
-      // Subtle breathing effect
-      const scale = 1 + Math.sin(state.clock.elapsedTime * 0.5) * 0.01;
-      meshRef.current.scale.setScalar(scale);
+      meshRef.current.rotation.y += 0.0005;
     }
   });
 
   const handleClick = (event: any) => {
     event.stopPropagation();
-    // Calculate clicked region based on intersection point
     const point = event.point;
     if (point) {
-      // Convert world position to ocean regions (simplified)
-      const x = point.x;
-      const z = point.z;
-      
+      const { x, z } = point;
       if (x > 0 && z > 0) {
         onClick('arabian-sea');
       } else if (x < 0 && z > 0) {
         onClick('indian-ocean');
-      } else {
+      } else if (x > 0 && z < 0) {
         onClick('pacific-ocean');
+      } else {
+        onClick('atlantic-ocean');
       }
     } else {
       onClick('pacific-ocean');
@@ -50,88 +86,33 @@ function Earth({ onClick, hoveredRegion }: { onClick: (region: string) => void, 
 
   return (
     <group>
-      <Sphere 
+      <Sphere
         ref={meshRef}
-        args={[2, 64, 64]} 
+        args={[2, 64, 64]}
         onClick={handleClick}
         onPointerOver={() => setHovered(true)}
         onPointerOut={() => setHovered(false)}
       >
-        <meshPhysicalMaterial
-          map={colorMap}
-          normalMap={normalMap}
-          roughnessMap={specularMap}
-          roughness={0.8}
+        <meshStandardMaterial
+          map={oceanTexture}
+          roughness={0.7}
           metalness={0.1}
-          clearcoat={0.05}
-          clearcoatRoughness={0.1}
           transparent
-          opacity={hovered ? 0.9 : 1.0}
+          opacity={hovered ? 0.92 : 1}
         />
       </Sphere>
-      
-      {/* Ocean glow effect */}
-      <Sphere args={[2.02, 32, 32]}>
+
+      {/* Atmosphere haze */}
+      <Sphere args={[2.08, 32, 32]}>
         <meshBasicMaterial
-          color="#0066ff"
+          color="#1a4a6a"
           transparent
-          opacity={hoveredRegion ? 0.1 : 0.05}
-          side={THREE.BackSide}
-        />
-      </Sphere>
-      
-      {/* Atmosphere glow */}
-      <Sphere args={[2.1, 32, 32]}>
-        <meshBasicMaterial
-          color="#87ceeb"
-          transparent
-          opacity={0.03}
+          opacity={0.04}
           side={THREE.BackSide}
         />
       </Sphere>
     </group>
   );
-}
-
-// Particles for space environment
-function SpaceParticles() {
-  const particlesRef = useRef<THREE.Points>(null);
-  
-  useFrame((state) => {
-    if (particlesRef.current) {
-      particlesRef.current.rotation.y += 0.0002;
-      particlesRef.current.rotation.x += 0.0001;
-    }
-  });
-
-  return (
-    <>
-      <Stars
-        ref={particlesRef}
-        radius={100}
-        depth={50}
-        count={5000}
-        factor={4}
-        saturation={0}
-        fade
-        speed={0.5}
-      />
-    </>
-  );
-}
-
-// Camera controller for cinematic movements
-function CameraController({ targetRegion }: { targetRegion: string | null }) {
-  const { camera } = useThree();
-  
-  useEffect(() => {
-    if (targetRegion) {
-      // Animate camera to focus on selected region
-      camera.position.set(0, 0, 8);
-    }
-  }, [targetRegion, camera]);
-  
-  return null;
 }
 
 interface EarthCanvasProps {
@@ -140,36 +121,30 @@ interface EarthCanvasProps {
   className?: string;
 }
 
-export default function EarthCanvas({ onRegionSelect, selectedRegion, className }: EarthCanvasProps) {
-  const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
-
+export default function EarthCanvas({ onRegionSelect, className }: EarthCanvasProps) {
   return (
-    <motion.div 
+    <motion.div
       className={`relative w-full h-full ${className}`}
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 2, ease: "easeOut" }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 1, ease: 'easeOut' }}
     >
       <Canvas
         camera={{ position: [0, 0, 6], fov: 45 }}
-        gl={{ 
-          antialias: true, 
+        gl={{
+          antialias: true,
           alpha: true,
-          powerPreference: "high-performance"
+          powerPreference: 'high-performance',
         }}
       >
-        {/* Lighting setup for realistic Earth */}
-        <ambientLight intensity={0.2} color="#ffffff" />
+        <ambientLight intensity={0.4} color="#ffffff" />
         <directionalLight
           position={[5, 3, 5]}
-          intensity={1.5}
+          intensity={1.2}
           color="#ffffff"
-          castShadow
         />
-        <pointLight position={[-5, -3, -5]} intensity={0.3} color="#4488ff" />
-        <pointLight position={[0, 0, 10]} intensity={0.2} color="#ff6b6b" />
-        
-        {/* Controls for interaction */}
+        <pointLight position={[-5, -3, -5]} intensity={0.2} color="#4488ff" />
+
         <OrbitControls
           enableZoom={true}
           enablePan={false}
@@ -180,25 +155,17 @@ export default function EarthCanvas({ onRegionSelect, selectedRegion, className 
           rotateSpeed={0.5}
           zoomSpeed={0.8}
         />
-        
-        {/* Main Earth */}
-        <Earth 
-          onClick={onRegionSelect} 
-          hoveredRegion={hoveredRegion}
-        />
-        
-        {/* Space environment */}
-        <SpaceParticles />
-        
-        {/* Camera animations */}
-        <CameraController targetRegion={selectedRegion} />
+
+        <Earth onClick={onRegionSelect} />
       </Canvas>
-      
-      {/* Particle overlay for extra atmosphere */}
-      <div className="absolute inset-0 particle-field pointer-events-none opacity-30" />
-      
-      {/* Gradient overlay for depth */}
-      <div className="absolute inset-0 bg-gradient-depth pointer-events-none" />
+
+      {/* Subtle vignette for depth */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: 'radial-gradient(ellipse at center, transparent 50%, rgba(5, 10, 20, 0.6) 100%)',
+        }}
+      />
     </motion.div>
   );
 }

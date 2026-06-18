@@ -1,73 +1,79 @@
-# Welcome to your Lovable project
+# OceanScope
 
-## Project info
+A 3D ocean data visualization platform built for the Smart India Hackathon 2025. OceanScope renders an interactive Earth with real-time oceanographic data overlays, ARGO float tracking, and analytical dashboards.
 
-**URL**: https://lovable.dev/projects/53b25d00-7496-4881-8db7-1b3f3718ffca
+## Architecture
 
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/53b25d00-7496-4881-8db7-1b3f3718ffca) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```
+src/
+  components/
+    EarthCanvas.tsx          # Three.js 3D globe with procedural ocean texture
+    StatusHeader.tsx         # Top navigation bar with platform status
+    FloatingNavigation.tsx   # Left-side section navigation
+    FloatingSearch.tsx       # Global search with region filters
+    DataPanel.tsx            # Regional data panel (temperature, salinity, currents)
+    LiveDataStream.tsx       # Real-time data feed from ARGO floats
+    OceanAnalytics.tsx       # Analytics dashboard with regional performance
+    ARGOFloatManager.tsx     # ARGO float inventory and status monitor
+    FloatChatAI.tsx          # Conversational AI assistant for ocean data queries
+    OceanInsightsDashboard.tsx # AI-powered anomaly detection and insights
+  pages/
+    Index.tsx                # Main application shell
+    NotFound.tsx             # 404 page
+  App.tsx                    # Router and providers
 ```
 
-**Edit a file directly in GitHub**
+## Tech Stack
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+- **Framework:** React 18 + TypeScript
+- **Bundler:** Vite
+- **Styling:** Tailwind CSS + shadcn/ui
+- **3D Rendering:** Three.js + @react-three/fiber + @react-three/drei
+- **Animation:** Framer Motion
+- **State Management:** React Query (TanStack Query)
+- **Routing:** React Router DOM
 
-**Use GitHub Codespaces**
+## Design System
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+- **Palette:** Dark scientific interface with a single ocean-blue accent
+- **Typography:** System font stack with monospace for data values
+- **Motion:** Restrained -- entry transitions only, no infinite loops or decorative effects
+- **Cards:** `border-border/50 bg-card/95 backdrop-blur-md` for floating panels
 
-## What technologies are used for this project?
+## Getting Started
 
-This project is built with:
+```bash
+# Install dependencies
+npm install
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+# Run development server
+npm run dev
 
-## How can I deploy this project?
+# Build for production
+npm run build
 
-Simply open [Lovable](https://lovable.dev/projects/53b25d00-7496-4881-8db7-1b3f3718ffca) and click on Share -> Publish.
+# Preview production build
+npm run preview
+```
 
-## Can I connect a custom domain to my Lovable project?
+## Data Sources
 
-Yes, you can!
+This application uses demo data for visualization purposes. In production, it would integrate with:
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+- **ARGO Program** (argo.ucsd.edu) for float telemetry
+- **NOAA** for ocean temperature and salinity profiles
+- **Copernicus Marine Service** for current and sea level data
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+## Deployment
+
+```bash
+# Build
+npm run build
+
+# Deploy to Vercel
+vercel --prod
+```
+
+## License
+
+MIT
