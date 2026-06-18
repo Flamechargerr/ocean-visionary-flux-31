@@ -150,7 +150,7 @@ export default function ARGOFloatManager({ selectedRegion, className }: ARGOFloa
       exit={{ y: 100, opacity: 0 }}
       transition={{ delay: 0.8, duration: 0.5, ease: 'easeOut' }}
     >
-      <Card className="border border-border/50 bg-card/95 backdrop-blur-md overflow-hidden">
+      <Card className="glass-panel overflow-hidden">
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <CardTitle className="text-base font-semibold flex items-center gap-2">

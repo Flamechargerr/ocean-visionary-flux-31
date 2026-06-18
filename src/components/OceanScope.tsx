@@ -12,6 +12,18 @@ import OceanAnalytics from './OceanAnalytics';
 import StatusHeader from './StatusHeader';
 import OceanInsightsDashboard from './OceanInsightsDashboard';
 
+/* Spring transition constants for taste-skill consistency */
+const springTransition = {
+  type: 'spring' as const,
+  stiffness: 300,
+  damping: 30,
+};
+
+const smoothTransition = {
+  duration: 0.4,
+  ease: [0.16, 1, 0.3, 1] as [number, number, number, number],
+};
+
 export default function OceanScope() {
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState('explore');
@@ -87,6 +99,9 @@ export default function OceanScope() {
 
   return (
     <div className="fixed inset-0 bg-background">
+      {/* Subtle noise texture overlay for depth */}
+      <div className="noise-overlay" aria-hidden="true" />
+
       {/* Status Header */}
       <StatusHeader
         onToggleAnalytics={handleToggleAnalytics}

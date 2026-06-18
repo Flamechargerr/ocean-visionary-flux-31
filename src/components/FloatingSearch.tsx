@@ -45,7 +45,7 @@ export default function FloatingSearch({ onSearch, onRegionFilter, className }: 
       animate={{ y: 0, opacity: 1 }}
       transition={{ delay: 0.8, duration: 0.5, ease: 'easeOut' }}
     >
-      <div className="border border-border/50 bg-card/95 backdrop-blur-md rounded-lg p-3 min-w-[320px]">
+      <div className="glass-panel rounded-lg p-3 min-w-[320px]">
         <form onSubmit={handleSubmit} className="relative">
           <div className="flex items-center gap-2">
             <div className="relative flex-1">

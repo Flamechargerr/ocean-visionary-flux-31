@@ -96,7 +96,7 @@ export default function LiveDataStream({ className }: LiveDataStreamProps) {
       animate={{ x: 0, opacity: 1 }}
       transition={{ delay: 0.6, duration: 0.5, ease: 'easeOut' }}
     >
-      <Card className="border border-border/50 bg-card/95 backdrop-blur-md overflow-hidden">
+      <Card className="glass-panel overflow-hidden">
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <CardTitle className="text-base font-semibold flex items-center gap-2">

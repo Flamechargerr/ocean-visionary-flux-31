@@ -145,7 +145,7 @@ export default function FloatChatAI({ className }: FloatChatAIProps) {
             exit={{ y: 50, opacity: 0, scale: 0.95 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
           >
-            <Card className="border border-border/50 bg-card/95 backdrop-blur-md h-full flex flex-col overflow-hidden">
+            <Card className="glass-panel h-full flex flex-col overflow-hidden">
               <CardHeader className="pb-3 border-b border-border/30">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-base font-semibold flex items-center gap-2">

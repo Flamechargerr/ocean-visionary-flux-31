@@ -30,7 +30,7 @@ export default function StatusHeader({ className, onToggleAnalytics, showAnalyti
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
     >
-      <div className="mx-4 mt-4 rounded-lg border border-border/50 bg-card/80 backdrop-blur-md px-5 py-3">
+      <div className="glass-panel mx-4 mt-4 rounded-lg px-5 py-3">
         <div className="flex items-center justify-between">
           {/* Brand */}
           <motion.div

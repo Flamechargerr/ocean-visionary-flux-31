@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * OceanScope Design System
+ * Inspired by Linear / Vercel modern-tool aesthetic.
+ * Warm dark surface, single ocean-blue accent, hairline borders, monospace data.
+ */
+
 @layer base {
   :root {
     --background: 220 20% 5%;
@@ -45,6 +51,22 @@
     --sidebar-accent-foreground: 210 15% 80%;
     --sidebar-border: 220 15% 18%;
     --sidebar-ring: 200 85% 55%;
+
+    /* Z-Index Scale */
+    --z-base: 0;
+    --z-floating: 10;
+    --z-sticky: 20;
+    --z-overlay: 30;
+    --z-modal: 40;
+    --z-toast: 50;
+    --z-grain: 60;
+
+    /* Motion */
+    --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --duration-fast: 150ms;
+    --duration-base: 250ms;
+    --duration-slow: 400ms;
   }
 
   .dark {
@@ -89,14 +111,88 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  /* Fluid typography for major headings */
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
 }
 
+/* True Glassmorphism — inner border + edge refraction */
+@layer components {
+  .glass-panel {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid rgb(255 255 255 / 0.10);
+    background:
+      linear-gradient(135deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.02)),
+      hsl(var(--card) / 0.95);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 8px 32px rgb(0 0 0 / 0.20);
+    transition: box-shadow var(--duration-fast) var(--ease-smooth);
+  }
+
+  .glass-panel:hover {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 12px 40px rgb(0 0 0 / 0.28);
+  }
+
+  .glass-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background:
+      radial-gradient(circle at 20% 0%, rgb(255 255 255 / 0.08), transparent 34%);
+    pointer-events: none;
+  }
+}
+
+/* Subtle noise texture overlay — fixed, pointer-events-none, low opacity */
 @layer utilities {
+  .noise-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-grain);
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 256px 256px;
+  }
+
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Reduced transparency */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel {
+    background: hsl(var(--card) / 0.98);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
   }
 }

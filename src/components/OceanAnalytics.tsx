@@ -110,7 +110,7 @@ export default function OceanAnalytics({ className, isVisible }: OceanAnalyticsP
       exit={{ x: -400, opacity: 0 }}
       transition={{ duration: 0.5, ease: 'easeOut' }}
     >
-      <Card className="border border-border/50 bg-card/95 backdrop-blur-md overflow-hidden">
+      <Card className="glass-panel overflow-hidden">
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <CardTitle className="text-base font-semibold flex items-center gap-2">

@@ -171,7 +171,7 @@ export default function OceanInsightsDashboard({
         exit={{ opacity: 0, scale: 0.95, y: 30 }}
         transition={{ duration: 0.4, ease: 'easeOut' }}
       >
-        <Card className="border border-border/50 bg-card/95 backdrop-blur-md h-full overflow-hidden">
+        <Card className="glass-panel h-full overflow-hidden">
           <CardHeader className="pb-3 border-b border-border/30">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">

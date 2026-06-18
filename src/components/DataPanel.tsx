@@ -78,7 +78,7 @@ export default function DataPanel({ selectedRegion, onClose, className }: DataPa
         exit={{ x: 400, opacity: 0 }}
         transition={{ duration: 0.4, ease: 'easeOut' }}
       >
-        <Card className="border border-border/50 bg-card/95 backdrop-blur-md overflow-hidden">
+        <Card className="glass-panel overflow-hidden">
           <CardHeader className="relative pb-3">
             <div className="flex items-center justify-between">
               <CardTitle className="text-base font-semibold">

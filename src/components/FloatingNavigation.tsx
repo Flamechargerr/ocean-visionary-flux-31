@@ -31,7 +31,7 @@ export default function FloatingNavigation({ activeSection, onSectionChange, cla
       animate={{ x: 0, opacity: 1 }}
       transition={{ delay: 0.4, duration: 0.5, ease: 'easeOut' }}
     >
-      <div className="border border-border/50 bg-card/95 backdrop-blur-md rounded-lg p-1.5">
+      <div className="glass-panel rounded-lg p-1.5">
         <div className="flex flex-col gap-1">
           {navItems.map((item, index) => {
             const Icon = item.icon;
