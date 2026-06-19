@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redirecting…</title>
+    <script>
+      // GitHub Pages SPA redirect: store the path and reload at the root
+      var path = window.location.pathname;
+      var base = '/ocean-visionary-flux-31';
+      if (path.startsWith(base)) {
+        sessionStorage.setItem('gh-pages-redirect', path.slice(base.length) + window.location.search + window.location.hash);
+      }
+      window.location.replace(base + '/');
+    </script>
+  </head>
+  <body>
+    <p>Redirecting…</p>
+  </body>
+</html>
