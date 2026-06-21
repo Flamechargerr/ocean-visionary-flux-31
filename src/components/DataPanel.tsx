@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { TrendingUp, Thermometer, Droplets, Navigation, X, Download, Share2 } from 'lucide-react';
+import { Thermometer, Droplets, Navigation, X, Download, Share2, ArrowUp, ArrowDown, Minus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 interface DataPoint {
   id: string;
@@ -11,7 +11,6 @@ interface DataPoint {
   unit: string;
   trend: 'up' | 'down' | 'stable';
   icon: React.ElementType;
-  color: string;
 }
 
 interface DataPanelProps {
@@ -21,125 +20,95 @@ interface DataPanelProps {
 }
 
 const demoData: DataPoint[] = [
-  {
-    id: 'temperature',
-    name: 'Sea Surface Temperature',
-    value: 28.5,
-    unit: 'C',
-    trend: 'up',
-    icon: Thermometer,
-    color: 'text-red-400',
-  },
-  {
-    id: 'salinity',
-    name: 'Salinity',
-    value: 35.2,
-    unit: 'PSU',
-    trend: 'stable',
-    icon: Droplets,
-    color: 'text-blue-400',
-  },
-  {
-    id: 'current',
-    name: 'Current Speed',
-    value: 1.8,
-    unit: 'm/s',
-    trend: 'down',
-    icon: Navigation,
-    color: 'text-cyan-400',
-  },
+  { id: 'temperature', name: 'Sea Surface Temp', value: 28.5, unit: '°C', trend: 'up', icon: Thermometer },
+  { id: 'salinity', name: 'Salinity', value: 35.2, unit: 'PSU', trend: 'stable', icon: Droplets },
+  { id: 'current', name: 'Current Speed', value: 1.8, unit: 'm/s', trend: 'down', icon: Navigation },
 ];
+
+function TrendIndicator({ trend }: { trend: string }) {
+  if (trend === 'up') return <ArrowUp className="h-3.5 w-3.5 text-success" strokeWidth={2} />;
+  if (trend === 'down') return <ArrowDown className="h-3.5 w-3.5 text-danger" strokeWidth={2} />;
+  return <Minus className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={2} />;
+}
 
 export default function DataPanel({ selectedRegion, onClose, className }: DataPanelProps) {
   const [activeTab, setActiveTab] = useState('overview');
-
   const tabs = [
     { id: 'overview', label: 'Overview' },
-    { id: 'argo', label: 'ARGO Floats' },
-    { id: 'historical', label: 'Historical' },
+    { id: 'argo', label: 'ARGO' },
+    { id: 'historical', label: 'History' },
   ];
-
-  const getTrendIcon = (trend: string) => {
-    switch (trend) {
-      case 'up': return <TrendingUp className="w-4 h-4 text-green-400" />;
-      case 'down': return <TrendingUp className="w-4 h-4 text-red-400 rotate-180" />;
-      default: return <div className="w-4 h-4 bg-yellow-400 rounded-full" />;
-    }
-  };
 
   if (!selectedRegion) return null;
 
+  const regionName = selectedRegion.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+
   return (
     <AnimatePresence>
-      <motion.div
-        className={`fixed top-24 right-4 z-40 w-80 max-h-[80vh] ${className}`}
-        initial={{ x: 400, opacity: 0 }}
-        animate={{ x: 0, opacity: 1 }}
-        exit={{ x: 400, opacity: 0 }}
-        transition={{ duration: 0.4, ease: 'easeOut' }}
+      <motion.aside
+        className={cn('fixed top-[4.5rem] right-5 z-40 w-80 max-h-[calc(100vh-6rem)]', className)}
+        initial={{ opacity: 0, x: 16 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: 16 }}
+        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
       >
-        <Card className="glass-panel overflow-hidden">
-          <CardHeader className="relative pb-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base font-semibold">
-                {selectedRegion.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
-              </CardTitle>
-              <Button
-                onClick={onClose}
-                variant="ghost"
-                size="sm"
-                className="w-8 h-8 p-0 rounded-md"
+        <div className="glass-panel flex flex-col overflow-hidden rounded-xl">
+          <div className="panel-header">
+            <div>
+              <p className="eyebrow">Region</p>
+              <p className="panel-title mt-0.5">{regionName}</p>
+            </div>
+            <Button onClick={onClose} variant="ghost" size="sm" className="h-8 w-8 p-0">
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+
+          <div className="flex gap-1 border-b border-border/40 px-4 pb-3">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={cn(
+                  'rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
+                  activeTab === tab.id
+                    ? 'bg-muted text-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
               >
-                <X className="w-4 h-4" />
-              </Button>
-            </div>
+                {tab.label}
+              </button>
+            ))}
+          </div>
 
-            <div className="flex gap-1 mt-3">
-              {tabs.map((tab) => (
-                <Button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  variant={activeTab === tab.id ? 'default' : 'ghost'}
-                  size="sm"
-                  className="h-7 text-xs px-3"
-                >
-                  {tab.label}
-                </Button>
-              ))}
-            </div>
-          </CardHeader>
-
-          <CardContent className="space-y-3 max-h-96 overflow-y-auto scrollbar-hide">
+          <div className="flex-1 overflow-y-auto scrollbar-refined p-4 space-y-2.5">
             <AnimatePresence mode="wait">
               {activeTab === 'overview' && (
                 <motion.div
                   key="overview"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="space-y-3"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="space-y-2.5"
                 >
-                  {demoData.map((dataPoint) => {
-                    const Icon = dataPoint.icon;
+                  {demoData.map((point) => {
+                    const Icon = point.icon;
                     return (
-                      <div
-                        key={dataPoint.id}
-                        className="p-3 rounded-md border border-border/40 bg-muted/30 hover:bg-muted/50 transition-colors"
-                      >
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-md bg-muted flex items-center justify-center">
-                              <Icon className={`w-4 h-4 ${dataPoint.color}`} />
+                      <div key={point.id} className="metric-card">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-start gap-3">
+                            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border/50 bg-muted/30">
+                              <Icon className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
                             </div>
                             <div>
-                              <h4 className="font-medium text-sm">{dataPoint.name}</h4>
-                              <div className="flex items-center gap-2 mt-0.5">
-                                <span className="text-xl font-semibold">{dataPoint.value}</span>
-                                <span className="text-sm text-muted-foreground">{dataPoint.unit}</span>
-                              </div>
+                              <p className="stat-label">{point.name}</p>
+                              <p className="stat-value mt-1">
+                                {point.value}
+                                <span className="ml-1 text-sm font-normal text-muted-foreground">{point.unit}</span>
+                              </p>
                             </div>
                           </div>
-                          {getTrendIcon(dataPoint.trend)}
+                          <TrendIndicator trend={point.trend} />
                         </div>
                       </div>
                     );
@@ -148,77 +117,62 @@ export default function DataPanel({ selectedRegion, onClose, className }: DataPa
               )}
 
               {activeTab === 'argo' && (
-                <motion.div
-                  key="argo"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="space-y-3"
-                >
-                  <div className="p-3 rounded-md border border-border/40 bg-muted/30">
-                    <h4 className="font-semibold text-sm mb-2">Active ARGO Floats</h4>
-                    <div className="grid grid-cols-2 gap-3">
-                      {[5901, 5902, 5903, 5904].map((id) => (
-                        <div key={id} className="text-center p-2 rounded-md bg-muted/50">
-                          <div className="w-10 h-10 mx-auto rounded-full bg-primary/10 flex items-center justify-center mb-1">
-                            <div className="w-2.5 h-2.5 bg-primary rounded-full" />
-                          </div>
-                          <p className="text-xs font-medium">Float {id}</p>
-                          <p className="text-xs text-muted-foreground">Active</p>
-                        </div>
-                      ))}
-                    </div>
+                <motion.div key="argo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  <p className="eyebrow mb-3">Active floats</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[5901, 5902, 5903, 5904].map((id) => (
+                      <div key={id} className="metric-card text-center">
+                        <div className="mx-auto mb-2 h-2 w-2 rounded-full bg-success" />
+                        <p className="font-mono-data text-xs font-medium">ARGO_{id}</p>
+                        <p className="stat-label mt-0.5">Operational</p>
+                      </div>
+                    ))}
                   </div>
                 </motion.div>
               )}
 
               {activeTab === 'historical' && (
-                <motion.div
-                  key="historical"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="space-y-3"
-                >
-                  <div className="p-3 rounded-md border border-border/40 bg-muted/30">
-                    <h4 className="font-semibold text-sm mb-3">30-Day Trends</h4>
-                    <div className="space-y-3">
-                      {demoData.map((data) => (
-                        <div key={data.id} className="flex items-center justify-between">
-                          <span className="text-sm">{data.name}</span>
-                          <div className="flex items-center gap-2">
-                            <div className="w-20 h-1.5 bg-muted rounded-full overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-primary/60"
-                                style={{ width: `${Math.min(100, data.value * 3)}%` }}
-                              />
-                            </div>
-                            <span className="text-xs text-muted-foreground w-10 text-right">
-                              {data.trend === 'up' ? '+' : data.trend === 'down' ? '-' : ''}
-                              {(Math.random() * 10 + 1).toFixed(1)}%
-                            </span>
-                          </div>
+                <motion.div key="historical" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  <p className="eyebrow mb-3">30-day change</p>
+                  <div className="space-y-3">
+                    {demoData.map((data) => (
+                      <div key={data.id} className="space-y-1.5">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-muted-foreground">{data.name}</span>
+                          <span className={cn(
+                            'font-mono-data',
+                            data.trend === 'up' ? 'text-success' : data.trend === 'down' ? 'text-danger' : 'text-muted-foreground'
+                          )}>
+                            {data.trend === 'up' ? '+' : data.trend === 'down' ? '−' : ''}
+                            {(Math.random() * 8 + 1).toFixed(1)}%
+                          </span>
                         </div>
-                      ))}
-                    </div>
+                        <div className="h-1 overflow-hidden rounded-full bg-muted">
+                          <div
+                            className="h-full rounded-full bg-primary/50"
+                            style={{ width: `${Math.min(100, data.value * 3)}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
+          </div>
 
-            <div className="flex gap-2 pt-3 border-t border-border/30">
-              <Button variant="outline" size="sm" className="flex-1 h-8 text-xs">
-                <Download className="w-3.5 h-3.5 mr-1.5" />
-                Export
-              </Button>
-              <Button variant="outline" size="sm" className="flex-1 h-8 text-xs">
-                <Share2 className="w-3.5 h-3.5 mr-1.5" />
-                Share
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </motion.div>
+          <div className="flex gap-2 border-t border-border/40 p-3">
+            <Button variant="outline" size="sm" className="h-8 flex-1 text-xs">
+              <Download className="mr-1.5 h-3.5 w-3.5" />
+              Export
+            </Button>
+            <Button variant="outline" size="sm" className="h-8 flex-1 text-xs">
+              <Share2 className="mr-1.5 h-3.5 w-3.5" />
+              Share
+            </Button>
+          </div>
+        </div>
+      </motion.aside>
     </AnimatePresence>
   );
 }

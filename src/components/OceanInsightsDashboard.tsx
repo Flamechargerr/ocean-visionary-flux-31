@@ -8,18 +8,17 @@ import {
   Navigation,
   Activity,
   Globe,
-  Zap,
   Eye,
-  Brain,
-  Target,
   X,
   Maximize2,
   Minimize2,
+  ArrowUp,
+  ArrowDown,
+  Minus,
 } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { cn } from '@/lib/utils';
 
 interface OceanInsightsDashboardProps {
   isVisible: boolean;
@@ -43,9 +42,9 @@ interface Insight {
 const demoInsights: Insight[] = [
   {
     id: 'temp-anomaly',
-    title: 'Temperature Anomaly Detected',
-    description: 'Unusual temperature pattern showing 2.3C increase over 7-day average',
-    value: '+2.3C',
+    title: 'Temperature anomaly',
+    description: '2.3°C increase over 7-day average in the upper mixed layer.',
+    value: '+2.3°C',
     change: 15.2,
     trend: 'up',
     confidence: 87,
@@ -55,8 +54,8 @@ const demoInsights: Insight[] = [
   },
   {
     id: 'salinity-gradient',
-    title: 'Salinity Gradient Shift',
-    description: 'Strong salinity gradient detected indicating potential upwelling activity',
+    title: 'Salinity gradient shift',
+    description: 'Strong gradient indicating potential upwelling activity.',
     value: '0.8 PSU/km',
     change: -8.1,
     trend: 'down',
@@ -67,8 +66,8 @@ const demoInsights: Insight[] = [
   },
   {
     id: 'current-acceleration',
-    title: 'Ocean Current Acceleration',
-    description: 'Current velocity increased by 23% in the past 48 hours, suggesting weather system influence',
+    title: 'Current acceleration',
+    description: 'Velocity increased 23% in 48h — likely weather system influence.',
     value: '1.8 m/s',
     change: 23.4,
     trend: 'up',
@@ -79,9 +78,9 @@ const demoInsights: Insight[] = [
   },
   {
     id: 'eddy-formation',
-    title: 'Mesoscale Eddy Formation',
-    description: 'New anticyclonic eddy detected forming northwest of current position',
-    value: '~150km',
+    title: 'Mesoscale eddy',
+    description: 'Anticyclonic eddy forming northwest of current position.',
+    value: '~150 km',
     change: 0,
     trend: 'stable',
     confidence: 78,
@@ -91,301 +90,198 @@ const demoInsights: Insight[] = [
   },
   {
     id: 'float-behavior',
-    title: 'ARGO Float Anomalous Behavior',
-    description: 'Float ARGO_0234 showing irregular dive patterns, potential equipment drift',
-    value: '15m',
+    title: 'Float irregular dive pattern',
+    description: 'ARGO_0234 showing atypical profiles — possible equipment drift.',
+    value: '15 m',
     change: -12.3,
     trend: 'down',
     confidence: 82,
     category: 'anomaly',
     severity: 'critical',
-    icon: Target,
+    icon: Activity,
   },
 ];
 
 const categories = [
-  { id: 'all', label: 'All Insights', icon: Brain },
-  { id: 'temperature', label: 'Temperature', icon: Thermometer },
-  { id: 'salinity', label: 'Salinity', icon: Droplets },
-  { id: 'current', label: 'Currents', icon: Navigation },
-  { id: 'anomaly', label: 'Anomalies', icon: Eye },
+  { id: 'all', label: 'All' },
+  { id: 'temperature', label: 'Temperature' },
+  { id: 'salinity', label: 'Salinity' },
+  { id: 'current', label: 'Currents' },
+  { id: 'anomaly', label: 'Anomalies' },
 ];
 
-export default function OceanInsightsDashboard({
-  isVisible,
-  onClose,
-  selectedRegion,
-}: OceanInsightsDashboardProps) {
+const severityStyles: Record<string, string> = {
+  low: 'text-success border-success/30 bg-success/5',
+  medium: 'text-warning border-warning/30 bg-warning/5',
+  high: 'text-warning border-warning/30 bg-warning/5',
+  critical: 'text-destructive border-destructive/30 bg-destructive/5',
+};
+
+function TrendIcon({ trend }: { trend: string }) {
+  if (trend === 'up') return <ArrowUp className="h-3.5 w-3.5 text-success" />;
+  if (trend === 'down') return <ArrowDown className="h-3.5 w-3.5 text-danger" />;
+  return <Minus className="h-3.5 w-3.5 text-muted-foreground" />;
+}
+
+export default function OceanInsightsDashboard({ isVisible, onClose, selectedRegion }: OceanInsightsDashboardProps) {
   const [isMaximized, setIsMaximized] = useState(false);
   const [activeCategory, setActiveCategory] = useState('all');
   const [insights, setInsights] = useState<Insight[]>(demoInsights);
 
   useEffect(() => {
-    if (!isVisible) return;
-    setInsights(demoInsights);
+    if (isVisible) setInsights(demoInsights);
   }, [isVisible, selectedRegion]);
-
-  const getSeverityColor = (severity: string) => {
-    switch (severity) {
-      case 'low': return 'text-green-400';
-      case 'medium': return 'text-yellow-400';
-      case 'high': return 'text-orange-400';
-      case 'critical': return 'text-red-400';
-      default: return 'text-gray-400';
-    }
-  };
-
-  const getSeverityBg = (severity: string) => {
-    switch (severity) {
-      case 'low': return 'bg-green-400/15';
-      case 'medium': return 'bg-yellow-400/15';
-      case 'high': return 'bg-orange-400/15';
-      case 'critical': return 'bg-red-400/15';
-      default: return 'bg-gray-400/15';
-    }
-  };
-
-  const getTrendIcon = (trend: string) => {
-    switch (trend) {
-      case 'up': return <TrendingUp className="w-4 h-4 text-green-400" />;
-      case 'down': return <TrendingUp className="w-4 h-4 text-red-400 rotate-180" />;
-      default: return <div className="w-4 h-4 bg-gray-400 rounded-full" />;
-    }
-  };
 
   const filteredInsights =
     activeCategory === 'all'
       ? insights
-      : insights.filter((insight) => insight.category === activeCategory);
+      : insights.filter((i) => i.category === activeCategory);
 
   if (!isVisible) return null;
+
+  const regionLabel = selectedRegion
+    ? selectedRegion.replace(/-/g, ' ')
+    : 'Global';
 
   return (
     <AnimatePresence>
       <motion.div
-        className={`fixed ${
-          isMaximized ? 'inset-4' : 'top-24 left-1/2 -translate-x-1/2 w-[90vw] max-w-5xl'
-        } z-40 h-[80vh] max-h-[700px]`}
-        initial={{ opacity: 0, scale: 0.95, y: 30 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 30 }}
-        transition={{ duration: 0.4, ease: 'easeOut' }}
+        className={cn(
+          'fixed z-40',
+          isMaximized
+            ? 'inset-x-4 top-[4.5rem] bottom-4'
+            : 'top-[4.5rem] left-1/2 -translate-x-1/2 w-[min(960px,92vw)] h-[min(640px,78vh)]'
+        )}
+        initial={{ opacity: 0, y: 12, scale: 0.99 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 12, scale: 0.99 }}
+        transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
       >
-        <Card className="glass-panel h-full overflow-hidden">
-          <CardHeader className="pb-3 border-b border-border/30">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center">
-                  <Brain className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                  <CardTitle className="text-lg font-semibold">Ocean Insights</CardTitle>
-                  <p className="text-xs text-muted-foreground">
-                    Ocean intelligence {selectedRegion ? `for ${selectedRegion.replace(/-/g, ' ')}` : 'global analysis'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <Badge variant="outline" className="text-xs">
-                  <Zap className="w-3 h-3 mr-1 text-green-400" />
-                  Active
-                </Badge>
-                <Button
-                  onClick={() => setIsMaximized(!isMaximized)}
-                  variant="ghost"
-                  size="sm"
-                  className="w-8 h-8 p-0"
-                >
-                  {isMaximized ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-                </Button>
-                <Button onClick={onClose} variant="ghost" size="sm" className="w-8 h-8 p-0">
-                  <X className="w-4 h-4" />
-                </Button>
-              </div>
+        <div className="glass-panel flex h-full flex-col overflow-hidden rounded-xl">
+          <div className="panel-header shrink-0">
+            <div>
+              <p className="eyebrow">Insights</p>
+              <p className="panel-title mt-0.5 capitalize">{regionLabel} analysis</p>
             </div>
+            <div className="flex items-center gap-1">
+              <Button onClick={() => setIsMaximized(!isMaximized)} variant="ghost" size="sm" className="h-8 w-8 p-0">
+                {isMaximized ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+              </Button>
+              <Button onClick={onClose} variant="ghost" size="sm" className="h-8 w-8 p-0">
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
 
-            <div className="flex gap-2 mt-3 overflow-x-auto">
-              {categories.map((category) => {
-                const Icon = category.icon;
+          <div className="flex gap-1 border-b border-border/40 px-4 pb-3 shrink-0 overflow-x-auto">
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setActiveCategory(cat.id)}
+                className={cn(
+                  'rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors',
+                  activeCategory === cat.id ? 'bg-muted text-foreground' : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid flex-1 min-h-0 grid-cols-1 lg:grid-cols-3">
+            <div className="lg:col-span-2 overflow-y-auto scrollbar-refined p-4 space-y-2.5">
+              <div className="flex items-center justify-between mb-1">
+                <p className="text-sm font-medium">{filteredInsights.length} active insights</p>
+                <span className="eyebrow">Real-time</span>
+              </div>
+
+              {filteredInsights.map((insight) => {
+                const Icon = insight.icon;
                 return (
-                  <Button
-                    key={category.id}
-                    onClick={() => setActiveCategory(category.id)}
-                    variant={activeCategory === category.id ? 'default' : 'outline'}
-                    size="sm"
-                    className="text-xs px-3 h-7 whitespace-nowrap"
-                  >
-                    <Icon className="w-3.5 h-3.5 mr-1.5" />
-                    {category.label}
-                  </Button>
+                  <div key={insight.id} className="metric-card">
+                    <div className="flex items-start justify-between gap-4 mb-2">
+                      <div className="flex items-start gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border/50 bg-muted/30">
+                          <Icon className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium">{insight.title}</p>
+                          <span className={cn('mt-1 inline-block rounded border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide', severityStyles[insight.severity])}>
+                            {insight.severity}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p className="font-mono-data text-sm font-medium flex items-center justify-end gap-1.5">
+                          {insight.value}
+                          <TrendIcon trend={insight.trend} />
+                        </p>
+                        <p className={cn('text-xs font-mono-data mt-0.5', insight.change > 0 ? 'text-success' : insight.change < 0 ? 'text-danger' : 'text-muted-foreground')}>
+                          {insight.change > 0 ? '+' : ''}{insight.change.toFixed(1)}%
+                        </p>
+                      </div>
+                    </div>
+                    <p className="text-sm text-muted-foreground mb-3">{insight.description}</p>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 flex-1 max-w-[200px]">
+                        <span className="text-[10px] text-muted-foreground">Confidence</span>
+                        <Progress value={insight.confidence} className="h-0.5 flex-1" />
+                        <span className="font-mono-data text-[10px]">{insight.confidence}%</span>
+                      </div>
+                      <Button size="sm" variant="outline" className="h-7 text-xs">
+                        <Eye className="mr-1 h-3 w-3" /> Investigate
+                      </Button>
+                    </div>
+                  </div>
                 );
               })}
             </div>
-          </CardHeader>
 
-          <CardContent className="p-0 h-full overflow-hidden">
-            <div className="grid grid-cols-1 lg:grid-cols-3 h-full">
-              <div className="lg:col-span-2 p-4 overflow-y-auto scrollbar-hide">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-sm font-semibold">
-                      Active Insights ({filteredInsights.length})
-                    </h3>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Activity className="w-3.5 h-3.5 text-green-400" />
-                      <span>Real-time analysis</span>
+            <div className="border-t lg:border-t-0 lg:border-l border-border/40 bg-muted/10 p-4 overflow-y-auto scrollbar-refined">
+              <p className="text-sm font-medium mb-4">Summary</p>
+
+              <div className="metric-card mb-3">
+                <p className="stat-label mb-2">Severity distribution</p>
+                <div className="space-y-2">
+                  {[
+                    { level: 'Critical', count: 1, color: 'bg-destructive' },
+                    { level: 'High', count: 1, color: 'bg-warning' },
+                    { level: 'Medium', count: 2, color: 'bg-warning/60' },
+                    { level: 'Low', count: 1, color: 'bg-success' },
+                  ].map((item) => (
+                    <div key={item.level} className="flex items-center justify-between text-sm">
+                      <div className="flex items-center gap-2">
+                        <span className={cn('h-1.5 w-1.5 rounded-full', item.color)} />
+                        <span className="text-muted-foreground">{item.level}</span>
+                      </div>
+                      <span className="font-mono-data text-xs">{item.count}</span>
                     </div>
-                  </div>
-
-                  <AnimatePresence>
-                    {filteredInsights.map((insight, index) => {
-                      const Icon = insight.icon;
-                      return (
-                        <motion.div
-                          key={insight.id}
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -10 }}
-                          transition={{ delay: index * 0.05, duration: 0.25 }}
-                          className="p-4 rounded-lg border border-border/40 bg-muted/30 hover:bg-muted/40 transition-colors"
-                        >
-                          <div className="flex items-start justify-between mb-2">
-                            <div className="flex items-center gap-3">
-                              <div
-                                className={`w-10 h-10 rounded-lg flex items-center justify-center ${getSeverityBg(
-                                  insight.severity
-                                )}`}
-                              >
-                                <Icon className={`w-5 h-5 ${getSeverityColor(insight.severity)}`} />
-                              </div>
-                              <div>
-                                <h4 className="font-semibold text-sm">{insight.title}</h4>
-                                <div className="flex items-center gap-2 mt-1">
-                                  <Badge variant="outline" className={getSeverityColor(insight.severity)}>
-                                    {insight.severity.toUpperCase()}
-                                  </Badge>
-                                  <span className="text-xs text-muted-foreground">
-                                    Confidence: {insight.confidence}%
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-
-                            <div className="text-right">
-                              <div className="text-lg font-semibold flex items-center gap-2">
-                                {insight.value}
-                                {getTrendIcon(insight.trend)}
-                              </div>
-                              <div
-                                className={`text-xs font-medium ${
-                                  insight.change > 0 ? 'text-green-400' : 'text-red-400'
-                                }`}
-                              >
-                                {insight.change > 0 ? '+' : ''}
-                                {insight.change.toFixed(1)}%
-                              </div>
-                            </div>
-                          </div>
-
-                          <p className="text-sm text-muted-foreground mb-3">{insight.description}</p>
-
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <span className="text-xs text-muted-foreground">Confidence:</span>
-                              <div className="w-20 h-1.5 bg-muted rounded-full overflow-hidden">
-                                <div
-                                  className="h-full bg-primary/60"
-                                  style={{ width: `${insight.confidence}%` }}
-                                />
-                              </div>
-                              <span className="text-xs font-mono">{insight.confidence}%</span>
-                            </div>
-
-                            <Button size="sm" variant="outline" className="h-7 text-xs">
-                              <Eye className="w-3 h-3 mr-1" />
-                              Investigate
-                            </Button>
-                          </div>
-                        </motion.div>
-                      );
-                    })}
-                  </AnimatePresence>
+                  ))}
                 </div>
               </div>
 
-              <div className="border-l border-border/30 bg-muted/20 p-4">
-                <h3 className="text-sm font-semibold mb-4">Analysis Summary</h3>
+              <div className="metric-card text-center mb-3">
+                <p className="stat-label mb-2">Regional health</p>
+                <p className="stat-value">8.7</p>
+                <Progress value={87} className="h-0.5 my-2" />
+                <p className="text-xs text-muted-foreground">Good overall conditions</p>
+              </div>
 
-                <div className="space-y-4">
-                  <div className="p-3 rounded-lg border border-border/40 bg-muted/30">
-                    <h4 className="font-medium text-sm mb-2">Severity Distribution</h4>
-                    <div className="space-y-2">
-                      {[
-                        { level: 'Critical', count: 1, color: 'bg-red-400' },
-                        { level: 'High', count: 1, color: 'bg-orange-400' },
-                        { level: 'Medium', count: 2, color: 'bg-yellow-400' },
-                        { level: 'Low', count: 1, color: 'bg-green-400' },
-                      ].map((item) => (
-                        <div key={item.level} className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <div className={`w-2.5 h-2.5 rounded-full ${item.color}`} />
-                            <span className="text-sm">{item.level}</span>
-                          </div>
-                          <span className="text-sm font-medium">{item.count}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="p-3 rounded-lg border border-border/40 bg-muted/30 text-center">
-                    <h4 className="font-medium text-sm mb-2">Regional Health Score</h4>
-                    <div className="text-3xl font-semibold mb-2">8.7/10</div>
-                    <Progress value={87} className="h-1.5 mb-2" />
-                    <p className="text-xs text-muted-foreground">Good overall conditions</p>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Button variant="outline" size="sm" className="w-full h-8 text-xs">
-                      <BarChart3 className="w-3.5 h-3.5 mr-2" />
-                      Generate Report
-                    </Button>
-                    <Button variant="outline" size="sm" className="w-full h-8 text-xs">
-                      <Globe className="w-3.5 h-3.5 mr-2" />
-                      Compare Regions
-                    </Button>
-                    <Button variant="outline" size="sm" className="w-full h-8 text-xs">
-                      <TrendingUp className="w-3.5 h-3.5 mr-2" />
-                      Forecast Trends
-                    </Button>
-                  </div>
-
-                  <div className="p-3 rounded-lg border border-border/40 bg-muted/30">
-                    <h4 className="font-medium text-sm mb-2">Data Sources</h4>
-                    <div className="space-y-1.5 text-xs">
-                      <div className="flex justify-between">
-                        <span>ARGO Floats</span>
-                        <span className="text-green-400">247 active</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Satellite Data</span>
-                        <span className="text-green-400">Real-time</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Weather Models</span>
-                        <span className="text-green-400">Updated</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Historical DB</span>
-                        <span className="text-green-400">15yr archive</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              <div className="space-y-1.5">
+                <Button variant="outline" size="sm" className="w-full h-8 text-xs justify-start">
+                  <BarChart3 className="mr-2 h-3.5 w-3.5" /> Generate report
+                </Button>
+                <Button variant="outline" size="sm" className="w-full h-8 text-xs justify-start">
+                  <Globe className="mr-2 h-3.5 w-3.5" /> Compare regions
+                </Button>
+                <Button variant="outline" size="sm" className="w-full h-8 text-xs justify-start">
+                  <TrendingUp className="mr-2 h-3.5 w-3.5" /> Forecast trends
+                </Button>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </motion.div>
     </AnimatePresence>
   );
